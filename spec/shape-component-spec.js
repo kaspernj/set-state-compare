@@ -187,7 +187,7 @@ describe("shapeComponent", () => {
     expect(unmounted).toBe(1)
   })
 
-  it("runs componentDidUpdate after the committed rerender", async () => {
+  it("runs componentDidUpdate after the committed rerender", () => {
     /** @type {number | undefined} */
     let renderedCountSeenInDidUpdate
     /** @type {TestShape | undefined} */
@@ -216,11 +216,12 @@ describe("shapeComponent", () => {
 
     act(() => {
       shapeInstance.setState({count: 1})
-    })
 
-    await act(async () => {
-      await Promise.resolve()
-      await Promise.resolve()
+      // The write defers through the after-paint queue while the mount render's
+      // window is still open. Flushing the queue here commits the rerender
+      // deterministically instead of racing the queue's setTimeout against
+      // React's act flushing (microtask-only waits made this flaky).
+      flushAfterPaint()
     })
 
     expect(renderedCountSeenInDidUpdate).toBe(1)
