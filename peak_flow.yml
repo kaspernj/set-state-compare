@@ -1,33 +1,46 @@
-before_script:
-  - npm install
 builds:
   tests:
     persist_workspace: false
+    dependency_roots:
+      - path: "."
+        install: npm ci --no-audit --no-fund
+        signature_files: [package.json, package-lock.json]
     paths:
       - "src/**"
       - "spec/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig*.json"
+      - "peak_flow.yml"
     script:
       - npm test
   typecheck:
     persist_workspace: false
+    dependency_roots:
+      - path: "."
+        install: npm ci --no-audit --no-fund
+        signature_files: [package.json, package-lock.json]
     paths:
       - "src/**"
       - "spec/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig*.json"
+      - "peak_flow.yml"
     script:
       - npm run typecheck
   lint:
     persist_workspace: false
+    dependency_roots:
+      - path: "."
+        install: npm ci --no-audit --no-fund
+        signature_files: [package.json, package-lock.json]
     paths:
       - "src/**"
       - "spec/**"
       - "package.json"
       - "package-lock.json"
       - "eslint.config.js"
+      - "peak_flow.yml"
     script:
       - npm run lint
