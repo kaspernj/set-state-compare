@@ -352,6 +352,58 @@ describe("useShapeHook", () => {
     expect(unmounted).toBe(1)
   })
 
+  it("fires componentDidUpdate on state-only changes with the previous values", () => {
+    const updates = []
+
+    /** @augments {ShapeHook<{name: string}>} */
+    class CounterHook extends ShapeHook {
+      state = {count: 0}
+
+      increment() {
+        this.s.count = this.s.count + 1
+      }
+
+      componentDidUpdate(prevProps, prevState) {
+        updates.push({prevCount: prevState.count, count: this.s.count, prevName: prevProps.name, name: this.p.name})
+      }
+    }
+
+    /**
+     * @param {{name: string}} props
+     * @returns {import("react").ReactElement}
+     */
+    function CounterHost(props) {
+      const hook = useShapeHook(CounterHook, props)
+
+      return React.createElement("button", {onClick: () => hook.increment()}, "Count")
+    }
+
+    let renderer
+
+    act(() => {
+      renderer = TestRenderer.create(React.createElement(CounterHost, {name: "Donald"}))
+    })
+
+    act(() => {
+      flushAfterPaint()
+    })
+
+    expect(updates).toEqual([])
+
+    act(() => {
+      renderer.root.findByType("button").props.onClick()
+    })
+
+    expect(updates).toEqual([{prevCount: 0, count: 1, prevName: "Donald", name: "Donald"}])
+
+    act(() => {
+      renderer.update(React.createElement(CounterHost, {name: "Daisy"}))
+    })
+
+    expect(updates.length).toBe(2)
+    expect(updates[1]).toEqual({prevCount: 1, count: 1, prevName: "Donald", name: "Daisy"})
+  })
+
   it("provides isMounted helper", () => {
     /** @type {MountedHook | undefined} */
     let hookInstance
